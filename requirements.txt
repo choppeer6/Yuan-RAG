@@ -1,0 +1,28 @@
+# FastAPI & Server
+fastapi==0.115.12
+uvicorn[standard]==0.34.2
+python-multipart==0.0.20
+
+# LangChain Core
+langchain==0.3.25
+langchain-openai==0.3.12
+langchain-community==0.3.24
+langchain-text-splitters==0.3.8
+
+# Vector Database
+chromadb==0.6.3
+
+# DashScope (Qwen Embedding)
+dashscope>=1.25.0
+
+# Document Parsing
+PyPDF2==3.0.1
+python-docx==1.1.2
+chardet==5.2.0
+
+# Configuration
+pydantic-settings==2.9.1
+python-dotenv==1.1.0
+
+# Utilities
+aiofiles==24.1.0

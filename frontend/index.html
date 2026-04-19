@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yuan-RAG · 企业级知识管理平台</title>
+    <meta name="description" content="基于RAG的企业级知识管理平台，支持文件上传、解析向量化、自然语言检索与智能问答">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <!-- ==================== 侧边栏 ==================== -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <div class="logo-icon">
+                    <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+                        <path d="M14 2L26 8V20L14 26L2 20V8L14 2Z" stroke="url(#logo-gradient)" stroke-width="2" fill="none"/>
+                        <path d="M14 10L20 13V19L14 22L8 19V13L14 10Z" fill="url(#logo-gradient)" opacity="0.6"/>
+                        <circle cx="14" cy="14" r="3" fill="url(#logo-gradient)"/>
+                        <defs>
+                            <linearGradient id="logo-gradient" x1="2" y1="2" x2="26" y2="26">
+                                <stop offset="0%" stop-color="#6366f1"/>
+                                <stop offset="100%" stop-color="#8b5cf6"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+                <div class="logo-text">
+                    <span class="logo-name">Yuan-RAG</span>
+                    <span class="logo-subtitle">知识管理平台</span>
+                </div>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="#upload" class="nav-item active" data-page="upload" id="nav-upload">
+                <span class="nav-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                        <polyline points="17 8 12 3 7 8"/>
+                        <line x1="12" y1="3" x2="12" y2="15"/>
+                    </svg>
+                </span>
+                <span class="nav-label">文件管理</span>
+            </a>
+            <a href="#search" class="nav-item" data-page="search" id="nav-search">
+                <span class="nav-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"/>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                    </svg>
+                </span>
+                <span class="nav-label">知识检索</span>
+            </a>
+            <a href="#chat" class="nav-item" data-page="chat" id="nav-chat">
+                <span class="nav-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                    </svg>
+                </span>
+                <span class="nav-label">智能问答</span>
+            </a>
+        </nav>
+
+        <!-- 知识库统计 -->
+        <div class="sidebar-stats" id="sidebar-stats">
+            <div class="stats-title">知识库概览</div>
+            <div class="stat-item">
+                <span class="stat-label">文件数量</span>
+                <span class="stat-value" id="stat-files">0</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">文本块数</span>
+                <span class="stat-value" id="stat-chunks">0</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">存储空间</span>
+                <span class="stat-value" id="stat-storage">0 B</span>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ==================== 主内容区 ==================== -->
+    <main class="main-content">
+        <!-- 顶部栏 -->
+        <header class="top-bar">
+            <button class="menu-toggle" id="menu-toggle" aria-label="切换菜单">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="3" y1="6" x2="21" y2="6"/>
+                    <line x1="3" y1="12" x2="21" y2="12"/>
+                    <line x1="3" y1="18" x2="21" y2="18"/>
+                </svg>
+            </button>
+            <h1 class="page-title" id="page-title">文件管理</h1>
+            <div class="top-bar-actions">
+                <button class="btn btn-ghost btn-sm" id="btn-refresh" title="刷新数据">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="23 4 23 10 17 10"/>
+                        <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- ========== 文件管理页面 ========== -->
+        <section class="page active" id="page-upload">
+            <!-- 上传区域 -->
+            <div class="upload-zone" id="upload-zone">
+                <div class="upload-zone-content">
+                    <div class="upload-icon">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                            <polyline points="17 8 12 3 7 8"/>
+                            <line x1="12" y1="3" x2="12" y2="15"/>
+                        </svg>
+                    </div>
+                    <p class="upload-title">拖拽文件到此处上传</p>
+                    <p class="upload-desc">或点击选择文件 · 支持 PDF、DOCX、TXT、Markdown</p>
+                    <input type="file" id="file-input" multiple accept=".pdf,.docx,.txt,.md" hidden>
+                    <button class="btn btn-primary" id="btn-select-files">选择文件</button>
+                </div>
+                <!-- 上传进度 -->
+                <div class="upload-progress" id="upload-progress" style="display: none;">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress-fill"></div>
+                    </div>
+                    <p class="progress-text" id="progress-text">正在上传...</p>
+                </div>
+            </div>
+
+            <!-- 文件列表 -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">已上传文件</h2>
+                    <button class="btn btn-ghost btn-sm btn-danger" id="btn-reset-kb" title="重置知识库">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="3 6 5 6 21 6"/>
+                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                        </svg>
+                        <span>重置知识库</span>
+                    </button>
+                </div>
+                <div class="file-list" id="file-list">
+                    <div class="empty-state" id="empty-files">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" opacity="0.4">
+                            <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/>
+                            <polyline points="13 2 13 9 20 9"/>
+                        </svg>
+                        <p>暂无上传文件</p>
+                        <p class="text-muted">上传文档以构建知识库</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== 知识检索页面 ========== -->
+        <section class="page" id="page-search">
+            <div class="search-container">
+                <div class="search-box">
+                    <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"/>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                    </svg>
+                    <input type="text" class="search-input" id="search-input" placeholder="输入关键词进行语义搜索..." autocomplete="off">
+                    <button class="btn btn-primary btn-sm" id="btn-search">搜索</button>
+                </div>
+            </div>
+
+            <div class="search-results" id="search-results">
+                <div class="empty-state">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" opacity="0.4">
+                        <circle cx="11" cy="11" r="8"/>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                    </svg>
+                    <p>输入查询内容开始搜索</p>
+                    <p class="text-muted">基于语义理解的智能检索</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== 智能问答页面 ========== -->
+        <section class="page" id="page-chat">
+            <div class="chat-container">
+                <!-- 对话消息区域 -->
+                <div class="chat-messages" id="chat-messages">
+                    <div class="welcome-message">
+                        <div class="welcome-icon">
+                            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                            </svg>
+                        </div>
+                        <h2>智能知识问答</h2>
+                        <p>基于您上传的文档，我可以回答相关问题并提供引用来源</p>
+                        <div class="suggestion-chips">
+                            <button class="chip" onclick="askQuestion('请总结一下知识库中的主要内容')">📄 总结知识库内容</button>
+                            <button class="chip" onclick="askQuestion('知识库中有哪些文件？')">📂 查看文件列表</button>
+                            <button class="chip" onclick="askQuestion('请介绍一下主要的知识点')">💡 介绍主要知识点</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 输入区域 -->
+                <div class="chat-input-area">
+                    <div class="chat-input-box">
+                        <textarea class="chat-input" id="chat-input" placeholder="输入您的问题..." rows="1"></textarea>
+                        <button class="btn btn-primary btn-send" id="btn-send" title="发送">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="22" y1="2" x2="11" y2="13"/>
+                                <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <p class="chat-hint">按 Enter 发送，Shift+Enter 换行 · 回答基于知识库中的文档内容</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Toast 通知容器 -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <script src="/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+# Environment
+.env
+.venv/
+venv/
+
+# Storage
+storage/uploads/*
+storage/chroma_db/*
+!storage/uploads/.gitkeep
+!storage/chroma_db/.gitkeep
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
